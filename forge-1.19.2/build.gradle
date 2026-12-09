@@ -1,0 +1,56 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '6.0.54'
+}
+version = '1.0.8'
+group = 'dev.bloodysever'
+base { archivesName = 'bloody-sever-1.19.2' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+if(project.hasProperty('visualQA')) sourceSets.main.java.srcDir 'src/qa/java'
+configurations.configureEach {
+    resolutionStrategy.force 'net.minecraftforge:forgespi:6.0.0', 'net.minecraftforge:coremods:5.0.1'
+    exclude group: 'net.minecraftforge', module: 'modlauncher'
+    exclude group: 'net.minecraftforge', module: 'securemodules'
+}
+minecraft {
+    mappings channel: 'official', version: '1.19.2'
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            jvmArgs '-Xmx2G'
+            args '-mixin.config=bloodysever.mixins.json'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${buildDir}/createSrgToMcp/output.srg"
+            property 'forge.logging.console.level', 'info'
+            mods { bloodysever { source sourceSets.main } }
+        }
+        client {
+            if(project.hasProperty('visualQA')) {
+                workingDirectory project.file('run-visual')
+                property 'bloodysever.autoQA', 'true'
+                property 'bloodysever.playerQA', 'true'
+                property 'bloodysever.fallbackQA', 'true'
+                args '--width', '1280', '--height', '800'
+            }
+            if(project.hasProperty('armorQA')) { property 'bloodysever.armorQA', 'true'; workingDirectory project.file('run-armor-visual') }
+            if(project.hasProperty('clientName')) args '--username', project.property('clientName')
+            if(project.hasProperty('clientDir')) workingDirectory project.file(project.property('clientDir'))
+            if(project.hasProperty('serverAddress')) args '--server', project.property('serverAddress'), '--port', '25580'
+        }
+        server { workingDirectory project.file('run-server'); args '--nogui' }
+        gameTestServer { workingDirectory project.file('run-gametest'); property 'forge.enabledGameTestNamespaces', 'bloodysever' }
+    }
+}
+repositories { maven { url = 'https://maven.aliyun.com/repository/central' }; flatDir { dirs 'libs' } }
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.19.2-43.4.1'
+    implementation fg.deobf('local:epicfight:19.5.26')
+    implementation fg.deobf('local:bloodybits:1.2.1-1.19.2')
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+jar {
+    exclude 'dev/bloodysever/qa/**'
+    manifest { attributes 'MixinConfigs': 'bloodysever.mixins.json' }
+    finalizedBy 'reobfJar'
+}
+

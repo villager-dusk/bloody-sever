@@ -1,0 +1,34 @@
+modLoader="javafml"
+loaderVersion="[43,)"
+license="All Rights Reserved"
+[[mods]]
+modId="bloodysever"
+version="1.0.8"
+displayName="Bloody Sever"
+description='''Epic Fight skeletal dismemberment and directional Bloody Bits bleeding.'''
+[[dependencies.bloodysever]]
+modId="forge"
+mandatory=true
+versionRange="[43.4,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.bloodysever]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.19.2,1.19.3)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.bloodysever]]
+modId="epicfight"
+mandatory=true
+versionRange="[19.5.26]"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.bloodysever]]
+modId="bloodybits"
+mandatory=true
+versionRange="[1.2.1,1.3)"
+ordering="AFTER"
+side="BOTH"
+
+
