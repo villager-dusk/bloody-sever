@@ -50,6 +50,7 @@ dependencies {
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 jar {
     exclude 'dev/bloodysever/qa/**'
+    exclude 'dev/bloodysever/*GameTests*'
     manifest { attributes 'MixinConfigs': 'bloodysever.mixins.json' }
     finalizedBy 'reobfJar'
 }
